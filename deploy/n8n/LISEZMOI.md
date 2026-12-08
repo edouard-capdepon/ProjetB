@@ -8,8 +8,8 @@ File**, ou ouvrir un canevas vierge et coller le contenu du fichier (Ctrl+V).
 Un `Error Trigger` et un envoi Gmail. Il ne se déclenche jamais tout seul ;
 il sert de filet aux autres flux.
 
-Remplace l'adresse de destination, choisis les identifiants Gmail, **active
-le flux**.
+Remplace les deux adresses (expéditeur et destinataire), choisis les
+identifiants SMTP, **active le flux**.
 
 ## 2. `rapport-quotidien.json`
 
@@ -19,7 +19,7 @@ Pas le lundi : la collecte ne tourne pas le dimanche soir.
 
 À régler après l'import :
 
-- **Gmail** : remplacer l'adresse, choisir les identifiants.
+- **Send Email** : remplacer les deux adresses, choisir les identifiants SMTP.
 - **Settings → Error Workflow** : pointer « Smallcaps — alerte d'échec ».
 - Activer le flux.
 
@@ -32,3 +32,27 @@ recevoir un rapport périmé qui se présente comme frais.
 
 Le format de réponse doit rester **Text**. La page est du HTML, pas du JSON ;
 elle arrive dans `{{ $json.data }}`.
+
+## Les identifiants SMTP Gmail
+
+Credential de type **SMTP** dans n8n :
+
+| Champ | Valeur |
+|---|---|
+| Host | `smtp.gmail.com` |
+| Port | `465` |
+| SSL/TLS | activé |
+| User | ton adresse Gmail complète |
+| Password | un **mot de passe d'application**, pas celui du compte |
+
+Le mot de passe d'application se crée dans les réglages de sécurité du compte
+Google. **Il n'apparaît que si la validation en deux étapes est activée** ;
+sans elle, l'option est simplement absente et on cherche longtemps.
+
+Si le port 465 est bloqué par le réseau, essayer `587` avec SSL/TLS désactivé
+et STARTTLS activé.
+
+Le nœud `emailSend` parle SMTP directement. L'alternative, le nœud Gmail,
+passe par l'API Google en OAuth2 et exige un projet Google Cloud, un écran de
+consentement et un identifiant client — une demi-heure de paperasse pour
+s'envoyer un courriel à soi-même.

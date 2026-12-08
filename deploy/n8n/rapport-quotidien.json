@@ -39,17 +39,16 @@
     },
     {
       "parameters": {
-        "sendTo": "REMPLACER-PAR-TON-ADRESSE@exemple.fr",
+        "fromEmail": "REMPLACER-PAR-TON-ADRESSE@gmail.com",
+        "toEmail": "REMPLACER-PAR-TON-ADRESSE@gmail.com",
         "subject": "=Petites valeurs — {{ $now.format('dd/MM/yyyy') }}",
-        "emailType": "html",
-        "message": "={{ $json.data }}",
-        "options": {
-          "appendAttribution": false
-        }
+        "emailFormat": "html",
+        "html": "={{ $json.data }}",
+        "options": {}
       },
       "id": "a1000000-0000-4000-8000-000000000003",
       "name": "Envoyer le rapport",
-      "type": "n8n-nodes-base.gmail",
+      "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [480, 0]
     }
