@@ -56,7 +56,7 @@ retenus AS (
       AND p.echange_moyen_20s >= %(echange_min)s
 ),
 fenetre AS (
-    SELECT d.titre, d.sous_type, d.langue, d.url_document, d.date_amf,
+    SELECT d.titre, d.titre_extrait, d.sous_type, d.langue, d.url_document, d.date_amf,
            s.nom, s.mnemonique, r.capitalisation, r.echange_moyen_20s,
            bool_or(d.langue = 'Français') OVER (
                PARTITION BY d.isin, d.date_amf::date, d.code_stp) AS a_version_fr
@@ -65,7 +65,7 @@ fenetre AS (
     JOIN retenus r ON r.isin = d.isin
     WHERE d.date_amf >= current_date - %(jours)s::int
 )
-SELECT titre, sous_type, url_document, date_amf, nom, mnemonique,
+SELECT titre, titre_extrait, sous_type, url_document, date_amf, nom, mnemonique,
        capitalisation, echange_moyen_20s
 FROM fenetre
 WHERE langue = 'Français' OR NOT a_version_fr
@@ -125,12 +125,17 @@ def collecte(cx, jours: int):
               "jours": jours, "variation": VARIATION, "volume_x": VOLUME_X}
 
     evenements, ecartes = [], 0
-    for titre, sous_type, url, quand, nom, mnemo, cap, echange in cx.execute(DEPOTS, bornes):
-        if est_routine(titre, sous_type):
+    for titre, extrait, sous_type, url, quand, nom, mnemo, cap, echange in cx.execute(DEPOTS, bornes):
+        if est_routine(titre, sous_type) or (extrait and est_routine(extrait, sous_type)):
             ecartes += 1
             continue
-        rang, etiquette = priorite(titre, sous_type)
-        intitule = "(titre non renseigné — voir le document)" if titre_creux(titre) else titre
+        if titre_creux(titre):
+            # L'intitulé vient du PDF, pas de l'émetteur : on le signale.
+            intitule = f"» {extrait}" if extrait else "(titre non renseigné — voir le document)"
+            rang, etiquette = priorite(extrait or titre, sous_type)
+        else:
+            intitule = titre
+            rang, etiquette = priorite(titre, sous_type)
         evenements.append((rang, etiquette, quand, nom, mnemo, intitule, url, cap, echange))
     evenements.sort(key=lambda e: (e[0], -e[2].timestamp()))
 
