@@ -34,7 +34,7 @@ PRIORITES = [
 ]
 
 # Titre qui ne fait que recopier la catégorie : inexploitable tel quel.
-TITRE_CREUX = r"^(informations? privil.gi.es?( / .*)?|autres communiqu.s|communiqu.)$"
+TITRE_CREUX = r"^(informations? privil.gi.es?( / .*)?|autres communiqu.s|communiqu.|franchissements? de seuils?( et d.claration d.intention)?)$"
 
 
 def _nu(texte: str | None) -> str:

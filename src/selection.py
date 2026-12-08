@@ -15,7 +15,7 @@ import sys
 from collections import Counter
 from datetime import date, timedelta
 
-from commun import connexion
+from commun import connexion, tolere_tuyau_ferme
 from regles import est_routine, priorite, titre_creux
 
 # Les deux versions linguistiques d'un même dépôt partagent la société,
@@ -45,6 +45,7 @@ ETIQUETTES = {
 
 
 def main() -> int:
+    tolere_tuyau_ferme()
     jours = int(sys.argv[1]) if len(sys.argv) > 1 else 1
     fin = date.today() + timedelta(days=1)
     debut = fin - timedelta(days=jours + 1)
@@ -76,11 +77,26 @@ def main() -> int:
         print(f"      {motif:<18} {n:>4}")
     print()
 
-    for rang, etiquette, quand, nom, mnemo, titre, url, cac40 in retenus:
+    # Les franchissements de seuil n'ont pas de titre exploitable — « qui »,
+    # « combien » et « dans quel sens » sont dans le PDF. Les lister un par un
+    # noie le reste sans rien apprendre : on les regroupe en une ligne.
+    seuils = [r for r in retenus if r[1] == "seuil" and titre_creux(r[5])]
+    autres = [r for r in retenus if r not in seuils]
+
+    for rang, etiquette, quand, nom, mnemo, titre, url, cac40 in autres:
         marque = "·" if cac40 else " "
         intitule = "(titre non renseigné — voir le document)" if titre_creux(titre) else (titre or "")
         print(f"{marque}[{ETIQUETTES[etiquette]:<9}] {quand:%d/%m %H:%M} "
               f"{(nom or '')[:26]:<26} {intitule[:78]}")
+
+    if seuils:
+        societes = sorted({(s[3] or "?") for s in seuils})
+        apercu = ", ".join(societes[:10])
+        reste = f" et {len(societes) - 10} autres" if len(societes) > 10 else ""
+        print(f"\n [SEUIL    ] {len(seuils)} franchissements, {len(societes)} sociétés : "
+              f"{apercu}{reste}")
+        print("             (sens et quotité non publiés dans les métadonnées — "
+              "lecture du document requise)")
 
     if not retenus:
         print("  Rien à signaler sur la période.")

@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import os
+import signal
+import sys
 from datetime import datetime, timezone
 
 import psycopg
@@ -50,3 +52,11 @@ def ferme_collecte(cx, ident: int, lus: int, inseres: int, erreur: str | None = 
         (maintenant(), lus, inseres, erreur, ident),
     )
     cx.commit()
+
+
+def tolere_tuyau_ferme() -> None:
+    """Sans ça, un « | head » fait remonter un BrokenPipeError disgracieux."""
+    try:
+        signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    except (AttributeError, ValueError):  # plateformes sans SIGPIPE
+        pass
