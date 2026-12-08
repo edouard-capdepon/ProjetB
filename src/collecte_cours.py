@@ -127,7 +127,7 @@ def collecte_actions(cx) -> int:
         """SELECT isin, coalesce(ticker_yahoo, mnemonique || '.PA')
            FROM societe
            WHERE mnemonique IS NOT NULL AND echecs_yahoo < %s
-             AND (nb_actions IS NULL OR nb_actions_le < now() - interval '%s days')
+             AND (nb_actions IS NULL OR nb_actions_le < now() - make_interval(days => %s))
            ORDER BY nb_actions_le NULLS FIRST""",
         (ECHECS_MAX, AGE_ACTIONS),
     ).fetchall()
