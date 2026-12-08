@@ -52,7 +52,7 @@ aucun mot de passe dans ce dépôt, et il ne doit jamais y en avoir.
 | Composant | État |
 |---|---|
 | Schéma | en place |
-| Collecte information réglementée | en place, à éprouver |
+| Collecte information réglementée | en place, éprouvée — titre, codes de sous-type, LEI, drapeau CAC 40 |
 | Collecte cours | à écrire |
 | Nombre d'actions / dilution | table créée, non alimentée — les chiffres sont dans les PDF, pas dans l'API |
 | Opérations des dirigeants | source non identifiée |

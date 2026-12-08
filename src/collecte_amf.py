@@ -20,20 +20,36 @@ SOURCE = "info-financiere"
 RECUL_INITIAL = 30  # jours repris si la base est vide
 
 CHAMPS = (
-    "uin_idt_uin, uin_dat_amf, identificationsociete_iso_cd_isi,"
-    " identificationsociete_iso_nom_soc,"
+    "uin_idt_uin, uin_dat_amf, informationdeposee_inf_dat_emt,"
+    " informationdeposee_inf_tit_inf, informationdeposee_inf_stp_inf,"
+    " identificationsociete_iso_cd_isi, identificationsociete_iso_nom_soc,"
     " identificationsociete_iso_code_tkr_iso_cd_tkr,"
-    " identificationsociete_iso_pay_ss, informationdeposee_inf_lng_inf,"
-    " identificationdiffuseur_idi_cod_dif, type_d_information,"
-    " sous_type_d_information, url_de_recuperation"
+    " identificationsociete_iso_pay_ss, identificationsociete_iso_cd_lei,"
+    " identificationsociete_iso_url_int, cac40,"
+    " informationdeposee_inf_lng_inf, identificationdiffuseur_idi_cod_dif,"
+    " type_d_information, sous_type_d_information, url_de_recuperation"
 )
 
 
+def premier_code(valeur) -> str | None:
+    """stp_inf arrive en liste (["006000", "006000"]) ou en chaîne."""
+    if isinstance(valeur, list):
+        return valeur[0] if valeur else None
+    return valeur or None
+
+
 def depart(cx) -> date:
-    """Reprend au lendemain du dernier dépôt connu, ou 30 jours en arrière."""
+    """Point de reprise.
+
+    Un argument « --depuis AAAA-MM-JJ » force une fenêtre : c'est ce qui
+    permet de recompléter l'historique après l'ajout d'un champ, puisque
+    le collecteur met désormais à jour les lignes déjà connues.
+    """
+    if "--depuis" in sys.argv:
+        return date.fromisoformat(sys.argv[sys.argv.index("--depuis") + 1])
     ligne = cx.execute("SELECT max(date_amf)::date FROM depot").fetchone()
     if ligne and ligne[0]:
-        return ligne[0]  # on refait la journée entière : les doublons sont filtrés
+        return ligne[0]  # la journée est relue en entier, la mise à jour est idempotente
     return date.today() - timedelta(days=RECUL_INITIAL)
 
 
@@ -54,35 +70,59 @@ def page_du_jour(http, jour: date, offset: int) -> list[dict]:
 
 
 def enregistre(cx, r: dict) -> bool:
-    """Insère un dépôt. Renvoie False si on l'avait déjà."""
+    """Insère ou met à jour un dépôt. Renvoie True si la ligne est nouvelle.
+
+    La mise à jour plutôt que l'ignorance du doublon rend le collecteur
+    idempotent : relancer une période déjà collectée complète les champs
+    ajoutés depuis, au lieu de laisser des trous définitifs.
+    """
     isin = r.get("identificationsociete_iso_cd_isi")
     nom = r.get("identificationsociete_iso_nom_soc")
     vu = r.get("uin_dat_amf")
+    pays = (r.get("identificationsociete_iso_pay_ss") or "").upper() or None
 
     if isin and nom:
         cx.execute(
-            """INSERT INTO societe (isin, nom, mnemonique, pays, premier_vu, dernier_vu)
-               VALUES (%s, %s, %s, %s, %s, %s)
+            """INSERT INTO societe (isin, nom, mnemonique, pays, lei, site_web,
+                                    cac40, premier_vu, dernier_vu)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
                ON CONFLICT (isin) DO UPDATE
                  SET nom         = EXCLUDED.nom,
                      mnemonique  = COALESCE(EXCLUDED.mnemonique, societe.mnemonique),
+                     pays        = COALESCE(EXCLUDED.pays, societe.pays),
+                     lei         = COALESCE(EXCLUDED.lei, societe.lei),
+                     site_web    = COALESCE(EXCLUDED.site_web, societe.site_web),
+                     cac40       = COALESCE(EXCLUDED.cac40, societe.cac40),
+                     premier_vu  = LEAST(societe.premier_vu, EXCLUDED.premier_vu),
                      dernier_vu  = GREATEST(societe.dernier_vu, EXCLUDED.dernier_vu)""",
             (isin, nom, r.get("identificationsociete_iso_code_tkr_iso_cd_tkr"),
-             r.get("identificationsociete_iso_pay_ss"), vu, vu),
+             pays, r.get("identificationsociete_iso_cd_lei"),
+             r.get("identificationsociete_iso_url_int"),
+             bool(r.get("cac40")) if r.get("cac40") is not None else None,
+             vu, vu),
         )
 
-    resultat = cx.execute(
-        """INSERT INTO depot (uin, isin, nom_depose, date_amf, type_info,
-                              sous_type, langue, diffuseur, url_document, source)
-           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-           ON CONFLICT (uin) DO NOTHING""",
+    ligne = cx.execute(
+        """INSERT INTO depot (uin, isin, nom_depose, date_amf, date_emission,
+                              titre, type_info, sous_type, code_stp, langue,
+                              diffuseur, url_document, source)
+           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+           ON CONFLICT (uin) DO UPDATE
+             SET titre         = COALESCE(EXCLUDED.titre, depot.titre),
+                 date_emission = COALESCE(EXCLUDED.date_emission, depot.date_emission),
+                 code_stp      = COALESCE(EXCLUDED.code_stp, depot.code_stp),
+                 url_document  = COALESCE(EXCLUDED.url_document, depot.url_document)
+           RETURNING (xmax = 0) AS nouvelle""",
         (r.get("uin_idt_uin"), isin, nom, vu,
+         r.get("informationdeposee_inf_dat_emt"),
+         r.get("informationdeposee_inf_tit_inf"),
          r.get("type_d_information"), r.get("sous_type_d_information"),
+         premier_code(r.get("informationdeposee_inf_stp_inf")),
          r.get("informationdeposee_inf_lng_inf"),
          r.get("identificationdiffuseur_idi_cod_dif"),
          r.get("url_de_recuperation"), SOURCE),
-    )
-    return resultat.rowcount == 1
+    ).fetchone()
+    return bool(ligne[0])
 
 
 def main() -> int:
@@ -116,7 +156,7 @@ def main() -> int:
         return 1
 
     ferme_collecte(cx, ident, lus, inseres)
-    print(f"{lus} dépôts lus, {inseres} nouveaux")
+    print(f"{lus} dépôts lus, {inseres} nouveaux, {lus - inseres} mis à jour")
     return 0
 
 
