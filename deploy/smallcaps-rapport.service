@@ -1,8 +1,0 @@
-[Unit]
-Description=Rapport quotidien smallcaps
-After=network-online.target postgresql.service
-
-[Service]
-Type=oneshot
-User=smallcaps
-ExecStart=/opt/smallcaps/app/deploy/cycle-rapport.sh

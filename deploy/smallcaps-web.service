@@ -1,12 +1,14 @@
 [Unit]
-Description=Mise à disposition du rapport pour n8n (réseau local seulement)
-After=network-online.target
+Description=Service web smallcaps — rapport à la demande pour n8n
+After=network-online.target postgresql.service
+Wants=network-online.target
 
 [Service]
 User=smallcaps
-WorkingDirectory=/opt/smallcaps/rapports
-ExecStart=/opt/smallcaps/.venv/bin/python -m http.server 8080 --bind 192.168.1.40
+WorkingDirectory=/opt/smallcaps/app/src
+ExecStart=/opt/smallcaps/.venv/bin/python service_web.py 192.168.1.40 8080
 Restart=on-failure
+RestartSec=10
 
 [Install]
 WantedBy=multi-user.target
