@@ -14,7 +14,13 @@ import unicodedata
 # sous « Informations privilégiées » : c'est le titre qui tranche, pas la
 # case cochée par l'émetteur.
 ROUTINE = [
-    ("droits_de_vote", r"(nombre (total )?d.actions|droits? de vote|voting rights|number of shares|total number of)"),
+    # « Composition du capital au 30 novembre » est la même formalité que
+    # « nombre total d'actions et de droits de vote », sous un autre nom.
+    ("droits_de_vote", r"(nombre (total )?d.actions|droits? de vote|voting rights|number of shares|total number of|composition du capital)"),
+    # Les rachats d'actions propres déclenchaient le motif « croissance »
+    # sur les mots acquisition et cession. Ce sont des formalités.
+    ("actions_propres", r"(actions? propres|treasury shares|actions? de l..?metteur|share (buy-?back|repurchase) (programme|transactions))"),
+    ("conference",     r"(midcap event|investor day|roadshow|conf.rence investisseurs|j\.?p\.? morgan (health|week))"),
     ("info_mensuelle", r"(information mensuelle|monthly information|monthly disclosure)"),
     ("liquidite",      r"(contrat de liquidit|liquidity (contract|agreement))"),
     ("rachat_suivi",   r"(d.claration (hebdomadaire|mensuelle).*rachat|weekly (report|disclosure).*(buy-?back|repurchase)|bilan semestriel)"),
@@ -36,7 +42,7 @@ PRIORITES = [
     # Les émetteurs écrivent « Résultats S1 2026 » ou « Activité du T3 »,
     # pas « résultats semestriels ». Vocabulaire relevé sur les titres réels.
     (3, "resultats",   r"(r.sultats\b|activit. (du |annuelle|semestrielle|trimestrielle)|\bs[12] 20\d\d|\bt[1-4] 20\d\d|premier semestre|second semestre|chiffre d.affaires|trimestre|revenue|full.year results|half.year results)"),
-    (3, "croissance",  r"(contrat|commande|partenariat|s.associe|team up|join forces|acquisition|cession|agreement|partnership|contract award|remporte|signe un|co.entreprise|joint.venture|acc.l.re|lancement commercial|mise sur le march.|autorisation de mise sur le march.|obtient|brevet)"),
+    (3, "croissance",  r"(contrat|commande|partenariat|s.associe|team up|join forces|acquisition|cession|agreement|partnership|contract award|remporte|signe un|.tend son|.largit|s.impose|s.lectionn|retenu par|lance (son|sa|un|une)|co.entreprise|joint.venture|acc.l.re|lancement commercial|mise sur le march.|autorisation de mise sur le march.|obtient|brevet)"),
 ]
 
 # Titre qui ne fait que recopier la catégorie : inexploitable tel quel.
