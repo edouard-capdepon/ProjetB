@@ -1,0 +1,67 @@
+{
+  "name": "Smallcaps — rapport quotidien",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * 2-6"
+            }
+          ]
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Mardi à samedi, 7h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "url": "http://192.168.1.40:8080/jour",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Rapport smallcaps",
+      "notes": "Un 503 signifie que la collecte n'a pas tourné depuis plus de 36 h. L'échec est voulu : mieux vaut pas de courriel qu'un rapport périmé.",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "sendTo": "REMPLACER-PAR-TON-ADRESSE@exemple.fr",
+        "subject": "=Petites valeurs — {{ $now.format('dd/MM/yyyy') }}",
+        "emailType": "html",
+        "message": "={{ $json.data }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Envoyer le rapport",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [480, 0]
+    }
+  ],
+  "connections": {
+    "Mardi à samedi, 7h": {
+      "main": [[{ "node": "Rapport smallcaps", "type": "main", "index": 0 }]]
+    },
+    "Rapport smallcaps": {
+      "main": [[{ "node": "Envoyer le rapport", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}
