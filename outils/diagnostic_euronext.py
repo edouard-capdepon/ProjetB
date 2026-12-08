@@ -12,15 +12,18 @@ production.
 """
 from __future__ import annotations
 
+import pathlib
 import re
 import sys
 
 import requests
 import yfinance as yf
 
-from commun import connexion
+# Avant l'import de commun : Python place sur le chemin le dossier du
+# script, pas le répertoire courant.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "src"))
 
-sys.path.insert(0, "src")
+from commun import connexion  # noqa: E402
 
 MICS = ["XPAR", "ALXP", "XMLI"]  # réglementé, Growth, Access
 PAGE = "https://live.euronext.com/en/product/equities/{isin}-{mic}"
