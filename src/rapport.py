@@ -90,7 +90,7 @@ serie AS (
     FROM cours c
     JOIN retenus USING (isin)
 ),
-derniere AS (SELECT max(seance) AS seance FROM cours)
+derniere AS (SELECT max(seance) AS seance FROM cours),
 anomalies AS (
     SELECT s.nom, s.mnemonique, e.isin, e.seance, e.cloture, e.veille,
            e.volume, e.volume_moyen, r.capitalisation,
