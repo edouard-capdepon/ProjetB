@@ -24,14 +24,26 @@ from commun import connexion, session_http, tolere_tuyau_ferme
 from regles import titre_creux
 
 TIMEOUT = 25
-LONGUEUR_MIN = 25      # en deçà, c'est un en-tête, pas un titre
+LONGUEUR_MIN = 30      # en deçà, c'est un en-tête, pas un titre
 LONGUEUR_MAX = 180
 
-# Lignes de garde qu'on trouve en tête de presque tous les communiqués.
+# Le décor des communiqués : mention légale, date, ville, en-tête. Relevé
+# sur les quinze premières extractions, qui en étaient pleines. Les motifs
+# valent en début de ligne, pas seuls sur la ligne : « Paris, le 7 décembre
+# 2026 » et « Société anonyme au capital de 1 611 465,60 euros » étaient
+# passés parce qu'ils sont suivis de quelque chose.
 BRUIT = re.compile(
-    r"^(communiqu.|press release|information r.glement.e|regulated information|"
-    r"paris|le \d|\d{1,2}[ /.]\d{1,2}[ /.]\d{2,4}|page \d|www\.|https?:|"
-    r"[\d\s.,:/-]+)$", re.I)
+    r"^("
+    r"communiqu. (de presse|financier)|press release|"
+    r"information (financi.re )?r.glement.e|regulated information|"
+    r"soci.t. (anonyme|par actions|europ.enne)|"
+    r"(au )?capital (social )?de \d|si.ge social|rcs\b|siret\b|num.ro de tva|"
+    r"[A-Z][\w'-]{2,22},? le \d|"               # « Paris, le 7 décembre 2026 »
+    r"le \d{1,2} [a-z]+ \d{4}|"
+    r"\d{1,2}[ /.]\d{1,2}[ /.]\d{2,4}|"
+    r"page \d|www\.|https?:|isin\b|mn.monique|euronext\b|"
+    r"[\d\s.,:/€%-]+"
+    r")", re.I)
 
 
 def premier_titre(texte: str) -> str | None:

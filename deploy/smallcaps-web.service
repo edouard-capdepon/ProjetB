@@ -1,0 +1,12 @@
+[Unit]
+Description=Mise à disposition du rapport pour n8n (réseau local seulement)
+After=network-online.target
+
+[Service]
+User=smallcaps
+WorkingDirectory=/opt/smallcaps/rapports
+ExecStart=/opt/smallcaps/.venv/bin/python -m http.server 8080 --bind 192.168.1.40
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

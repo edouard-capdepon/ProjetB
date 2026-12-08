@@ -19,7 +19,7 @@ ROUTINE = [
     ("droits_de_vote", r"(nombre (total )?d.actions|droits? de vote|voting rights|number of shares|total number of|composition du capital)"),
     # Les rachats d'actions propres déclenchaient le motif « croissance »
     # sur les mots acquisition et cession. Ce sont des formalités.
-    ("actions_propres", r"(actions? propres|treasury shares|actions? de l..?metteur|rachats? d.actions|share (buy-?back|repurchase))"),
+    ("actions_propres", r"(actions? propres|treasury shares|actions? de l..?metteur|rachats? (d.actions|de titres)|share (buy-?back|repurchase))"),
     ("conference",     r"(midcap event|investor day|roadshow|conf.rence investisseurs|j\.?p\.? morgan (health|week))"),
     ("info_mensuelle", r"(information mensuelle|monthly information|monthly disclosure)"),
     ("liquidite",      r"(contrat de liquidit|liquidity (contract|agreement))"),

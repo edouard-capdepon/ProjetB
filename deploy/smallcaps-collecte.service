@@ -1,0 +1,9 @@
+[Unit]
+Description=Collecte smallcaps (dépôts AMF, cours, entretien)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=smallcaps
+ExecStart=/opt/smallcaps/app/deploy/cycle-collecte.sh
