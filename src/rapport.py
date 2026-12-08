@@ -15,12 +15,16 @@ Usage : rapport.py [jours] [--html chemin]
 """
 from __future__ import annotations
 
+import os
 import pathlib
 import sys
 from datetime import date
 
 from commun import connexion, tolere_tuyau_ferme
 from regles import est_routine, priorite, titre_creux
+
+# Adresse publique, pour les liens des courriels. Vide = pas de lien.
+URL_PUBLIQUE = os.environ.get("SMALLCAPS_URL", "https://projetb.fauneaudin.com")
 
 # --- Périmètre. Ces quatre nombres définissent le produit. ---
 CAP_MAX = 500_000_000      # au-delà, ce n'est plus une petite valeur
@@ -230,6 +234,7 @@ def en_html(evenements, mouvements, ecartes, univers, jours):
     {VARIATION:.0%} ou volume ≥ ×{VOLUME_X:.0f}</span></h2>
   <table style="width:100%;border-collapse:collapse;font-size:13px">{lignes_mvt()}</table>
 
+  {f'<p style="margin-top:22px;font-size:12px"><a href="{URL_PUBLIQUE}/" style="color:#1a4480;text-decoration:none">Voir en ligne</a> &nbsp;·&nbsp; <a href="{URL_PUBLIQUE}/semaine" style="color:#1a4480;text-decoration:none">la semaine</a> &nbsp;·&nbsp; <a href="{URL_PUBLIQUE}/archives/{date.today():%Y-%m-%d}.html" style="color:#1a4480;text-decoration:none">archive du jour</a></p>' if URL_PUBLIQUE else ''}
   <p style="margin-top:26px;padding-top:12px;border-top:1px solid #eee;
             color:#888;font-size:11px;line-height:1.6">
     Sources : information réglementée transmise par l'AMF via info-financiere.gouv.fr ;

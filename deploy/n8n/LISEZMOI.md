@@ -56,3 +56,13 @@ Le nœud `emailSend` parle SMTP directement. L'alternative, le nœud Gmail,
 passe par l'API Google en OAuth2 et exige un projet Google Cloud, un écran de
 consentement et un identifiant client — une demi-heure de paperasse pour
 s'envoyer un courriel à soi-même.
+
+## Adresse publique
+
+Le service est publié par le tunnel Cloudflare sur
+`https://projetb.fauneaudin.com`. Les liens des courriels pointent dessus,
+puisqu'une adresse en `192.168.1.x` est injoignable depuis un téléphone.
+
+Le flux n8n, lui, continue d'appeler `http://192.168.1.40:8080/jour` en
+direct : inutile de faire sortir puis revenir une requête qui reste dans
+le même réseau, et ça épargne la latence du tunnel.

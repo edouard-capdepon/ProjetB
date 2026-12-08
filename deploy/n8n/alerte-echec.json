@@ -15,7 +15,7 @@
         "toEmail": "REMPLACER-PAR-TON-ADRESSE@gmail.com",
         "subject": "=Smallcaps : échec de {{ $json.workflow.name }}",
         "emailFormat": "text",
-        "text": "=Le flux « {{ $json.workflow.name }} » a échoué.\n\nMessage : {{ $json.execution.error.message }}\nNœud : {{ $json.execution.lastNodeExecuted }}\n\nÀ vérifier dans cet ordre :\n1. http://192.168.1.40:8080/sante — si « utilisable » est faux, la collecte du soir n'a pas tourné.\n2. pct exec 120 -- systemctl status smallcaps-web.service\n3. pct exec 120 -- journalctl -u smallcaps-collecte.service -n 50\n\nPas de courriel vaut mieux qu'un rapport périmé : cet échec est peut-être le garde-fou qui fonctionne.",
+        "text": "=Le flux « {{ $json.workflow.name }} » a échoué.\n\nMessage : {{ $json.execution.error.message }}\nNœud : {{ $json.execution.lastNodeExecuted }}\n\nÀ vérifier dans cet ordre :\n1. https://projetb.fauneaudin.com/sante — si « utilisable » est faux, la collecte du soir n'a pas tourné.\n2. pct exec 120 -- systemctl status smallcaps-web.service\n3. pct exec 120 -- journalctl -u smallcaps-collecte.service -n 50\n\nPas de courriel vaut mieux qu'un rapport périmé : cet échec est peut-être le garde-fou qui fonctionne.",
         "options": {}
       },
       "id": "b2000000-0000-4000-8000-000000000002",
