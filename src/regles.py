@@ -19,18 +19,24 @@ ROUTINE = [
     ("liquidite",      r"(contrat de liquidit|liquidity (contract|agreement))"),
     ("rachat_suivi",   r"(d.claration (hebdomadaire|mensuelle).*rachat|weekly (report|disclosure).*(buy-?back|repurchase)|bilan semestriel)"),
     ("agenda",         r"(agenda financier|financial calendar|calendrier financier)"),
+    ("lettre_mens",    r"(lettre mensuelle|monthly (newsletter|letter))"),
     ("doc_ag",         r"(documents? pr.paratoires|mise . disposition.*assembl|availability of.*(meeting|documents))"),
 ]
 
 # Ce qui mérite d'arriver en tête. L'ordre compte : première règle qui mord.
 PRIORITES = [
-    (1, "alerte",      r"(avertissement sur r.sultat|profit warning|r.vision .* la baisse|abaisse ses (objectifs|pr.visions)|proc.dure de sauvegarde|redressement judiciaire|liquidation judiciaire|conciliation)"),
+    # « Report de la publication » : une société qui repousse ses chiffres a
+    # rarement une bonne raison. Observé sur Plesio, classé « autre » par la
+    # première version des règles.
+    (1, "alerte",      r"(avertissement sur r.sultat|profit warning|r.vision .* la baisse|abaisse ses (objectifs|pr.visions)|proc.dure de (sauvegarde|conciliation)|redressement judiciaire|liquidation judiciaire|report (de )?(la )?publication|suspension de (la )?cotation|d.faut de paiement|continuit. d.exploitation|refus de certifier|r.serves? des commissaires)"),
     (1, "controle",    r"(offre publique|opa |ope |prise de contr.le|changement de contr.le|takeover)"),
-    (2, "capital",     r"(augmentation de capital|capital increase|.mission d.obligations|financement|dilution|placement priv)"),
+    (2, "capital",     r"(augmentation de capital|capital increase|.mission d.obligations|financement|dilution|placement priv|structure financi.re|renforcement des fonds propres|obligations convertibles|oceane|attribution de bsa|regroupement d.actions|r.duction de capital)"),
     (2, "seuil",       r"(franchissement de seuil|threshold)"),
     (2, "direction",   r"(nomination|d.mission|d.part du|changement de direction|nouveau directeur g.n.ral|ceo)"),
-    (3, "resultats",   r"(r.sultats (annuels|semestriels|du premier|du second)|chiffre d.affaires|revenue|full.year results|half.year results)"),
-    (3, "croissance",  r"(contrat|commande|partenariat|s.associe|team up|join forces|acquisition|cession|agreement|partnership|contract award|remporte|signe un)"),
+    # Les émetteurs écrivent « Résultats S1 2026 » ou « Activité du T3 »,
+    # pas « résultats semestriels ». Vocabulaire relevé sur les titres réels.
+    (3, "resultats",   r"(r.sultats\b|activit. (du |annuelle|semestrielle|trimestrielle)|\bs[12] 20\d\d|\bt[1-4] 20\d\d|premier semestre|second semestre|chiffre d.affaires|trimestre|revenue|full.year results|half.year results)"),
+    (3, "croissance",  r"(contrat|commande|partenariat|s.associe|team up|join forces|acquisition|cession|agreement|partnership|contract award|remporte|signe un|co.entreprise|joint.venture|acc.l.re|lancement commercial|mise sur le march.|autorisation de mise sur le march.|obtient|brevet)"),
 ]
 
 # Titre qui ne fait que recopier la catégorie : inexploitable tel quel.

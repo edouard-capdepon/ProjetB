@@ -91,16 +91,23 @@ serie AS (
     JOIN retenus USING (isin)
 ),
 derniere AS (SELECT max(seance) AS seance FROM cours)
-SELECT s.nom, s.mnemonique, e.seance, e.cloture, e.veille, e.volume, e.volume_moyen,
-       r.capitalisation
-FROM serie e
-JOIN societe s USING (isin)
-JOIN retenus r USING (isin)
-WHERE e.seance >= (SELECT seance FROM derniere) - %(jours)s::int
-  AND e.veille IS NOT NULL AND e.veille > 0
-  AND (abs(e.cloture / e.veille - 1) >= %(variation)s
-       OR (e.volume_moyen > 0 AND e.volume >= %(volume_x)s * e.volume_moyen))
-ORDER BY abs(e.cloture / e.veille - 1) DESC
+anomalies AS (
+    SELECT s.nom, s.mnemonique, e.isin, e.seance, e.cloture, e.veille,
+           e.volume, e.volume_moyen, r.capitalisation,
+           row_number() OVER (PARTITION BY e.isin
+                              ORDER BY abs(e.cloture / e.veille - 1) DESC) AS rang
+    FROM serie e
+    JOIN societe s USING (isin)
+    JOIN retenus r USING (isin)
+    WHERE e.seance >= (SELECT seance FROM derniere) - %(jours)s::int
+      AND e.veille IS NOT NULL AND e.veille > 0
+      AND (abs(e.cloture / e.veille - 1) >= %(variation)s
+           OR (e.volume_moyen > 0 AND e.volume >= %(volume_x)s * e.volume_moyen))
+)
+SELECT nom, mnemonique, seance, cloture, veille, volume, volume_moyen, capitalisation
+FROM anomalies
+WHERE rang <= 2
+ORDER BY abs(cloture / veille - 1) DESC
 LIMIT 25
 """
 
@@ -240,7 +247,11 @@ def main() -> int:
         chemin = pathlib.Path(sys.argv[sys.argv.index("--html") + 1])
         chemin.parent.mkdir(parents=True, exist_ok=True)
         chemin.write_text(en_html(*donnees, jours), encoding="utf-8")
-        print(f"HTML écrit : {chemin} ({chemin.stat().st_size // 1024} Kio)")
+        taille = chemin.stat().st_size // 1024
+        print(f"HTML écrit : {chemin} ({taille} Kio)")
+        if taille > 90:
+            print("  ATTENTION : au-delà d'une centaine de kilo-octets, Gmail "
+                  "tronque le message. Réduire la fenêtre ou scinder l'envoi.")
     return 0
 
 
